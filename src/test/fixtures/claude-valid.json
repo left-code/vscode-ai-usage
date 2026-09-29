@@ -1,0 +1,14 @@
+{
+    "plan": "default_raven",
+    "source": "api",
+    "updated_at": "2026-09-29T11:39:43.530342+00:00",
+    "session": { "pct": 0, "resets_at": "2026-09-29T16:30:00.397538+00:00" },
+    "7d": { "pct": 18, "resets_at": "2026-10-02T00:00:00.397565+00:00" },
+    "7d_opus": { "pct": 50, "resets_at": "2026-10-02T00:00:00+00:00" },
+    "extra_usage": {
+        "is_enabled": true,
+        "monthly_limit": 2500,
+        "used_credits": 259.0,
+        "utilization": 10.36
+    }
+}

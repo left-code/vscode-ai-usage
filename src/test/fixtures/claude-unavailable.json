@@ -1,0 +1,12 @@
+{
+    "plan": "pro",
+    "source": "api",
+    "updated_at": "2026-09-29T11:39:43+00:00",
+    "status": "unavailable",
+    "unavailable": {
+        "code": "oauth_not_allowed_for_organization",
+        "message": "OAuth authentication is not allowed for this organization.",
+        "hint": "no active subscription or organization OAuth disabled"
+    },
+    "last_success_at": "2026-09-20T10:00:00+00:00"
+}

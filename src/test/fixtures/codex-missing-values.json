@@ -1,0 +1,8 @@
+{
+    "schema_version": 2,
+    "plan": "plus",
+    "source": "api",
+    "updated_at": "2026-09-29T11:39:42+00:00",
+    "primary": { "pct": 12, "resets_at": "not-a-date", "window_secs": 18000 },
+    "secondary": { "pct": null, "resets_at": null, "window_secs": 604800 }
+}

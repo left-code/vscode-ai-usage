@@ -1,0 +1,6 @@
+{
+    "schema_version": 2,
+    "updated_at": "2026-09-29T11:39:42+00:00",
+    "primary": { "pct": 130, "resets_at": "2026-09-29T14:16:28+00:00", "window_secs": 18000 },
+    "secondary": { "pct": -5, "resets_at": "2026-10-05T09:47:23+00:00", "window_secs": 604800 }
+}

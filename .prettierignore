@@ -1,0 +1,6 @@
+out
+node_modules
+*.vsix
+PLAN.md
+package-lock.json
+.vscode-test

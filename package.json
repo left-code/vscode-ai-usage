@@ -1,0 +1,151 @@
+{
+    "name": "vscode-ai-usage",
+    "displayName": "AI Usage",
+    "description": "Shows current Codex and Claude usage limits (5-hour and weekly) in VS Code and the VS Code Agents window.",
+    "version": "0.1.2",
+    "publisher": "left-code",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/left-code/vscode-ai-usage.git"
+    },
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "keywords": [
+        "codex",
+        "claude",
+        "usage",
+        "limits"
+    ],
+    "main": "./out/extension.js",
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "contributes": {
+        "viewsContainers": {
+            "secondarySidebar": [
+                {
+                    "id": "aiUsage",
+                    "title": "AI Usage",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "views": {
+            "aiUsage": [
+                {
+                    "type": "webview",
+                    "id": "aiUsage.view",
+                    "name": "AI Usage",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "commands": [
+            {
+                "command": "aiUsage.refresh",
+                "title": "Refresh",
+                "category": "AI Usage",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "aiUsage.showSummary",
+                "title": "Show Summary",
+                "category": "AI Usage"
+            },
+            {
+                "command": "aiUsage.showDetails",
+                "title": "Show Details",
+                "category": "AI Usage"
+            },
+            {
+                "command": "aiUsage.showLog",
+                "title": "Show Log",
+                "category": "AI Usage"
+            },
+            {
+                "command": "aiUsage.enableInAgentsWindow",
+                "title": "Enable in Agents Window",
+                "category": "AI Usage"
+            }
+        ],
+        "menus": {
+            "view/title": [
+                {
+                    "command": "aiUsage.refresh",
+                    "when": "view == aiUsage.view",
+                    "group": "navigation"
+                }
+            ]
+        },
+        "configuration": {
+            "title": "AI Usage",
+            "properties": {
+                "aiUsage.refreshIntervalMinutes": {
+                    "type": "number",
+                    "default": 2,
+                    "minimum": 0.5,
+                    "markdownDescription": "How often to refresh usage automatically, in minutes. Values below 0.5 (30 seconds) are raised to 0.5."
+                },
+                "aiUsage.codex.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Show Codex usage."
+                },
+                "aiUsage.claude.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Show Claude usage."
+                },
+                "aiUsage.codex.command": {
+                    "type": "string",
+                    "default": "codex-cli-usage",
+                    "markdownDescription": "Executable used to read Codex usage. A bare name is looked up on `PATH`; otherwise give an absolute path. Must be the `codex-cli-usage` tool (it is called as `<command> json`)."
+                },
+                "aiUsage.claude.command": {
+                    "type": "string",
+                    "default": "ccusage",
+                    "markdownDescription": "Executable used to read Claude usage. A bare name is looked up on `PATH`; otherwise give an absolute path. Must be the Python `ccusage` monitor (it is called as `<command> json`)."
+                },
+                "aiUsage.debug": {
+                    "type": "boolean",
+                    "default": false,
+                    "markdownDescription": "Log the raw (non-credential) JSON returned by the usage tools to the **AI Usage** output channel."
+                },
+                "aiUsage.statusBar.enabled": {
+                    "type": "boolean",
+                    "default": false,
+                    "markdownDescription": "Show usage in the status bar, e.g. `Codex 34/62%  Claude 19/43%` (percent used, 5-hour / weekly). Hover for details; click to open the details drawer. The item turns warning-coloured when data is stale or a provider failed."
+                }
+            }
+        }
+    },
+    "scripts": {
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./",
+        "lint": "eslint src",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "pretest": "npm run compile",
+        "test": "node --test --test-reporter=spec \"out/test/**/*.test.js\"",
+        "test:integration": "npm run compile && node out/test/integration/runTest.js",
+        "vscode:prepublish": "npm run compile",
+        "package": "vsce package --no-dependencies"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.0",
+        "@types/node": "^22.20.0",
+        "@types/vscode": "1.90.0",
+        "@vscode/test-electron": "^3.1.0",
+        "@vscode/vsce": "^3.0.0",
+        "eslint": "^9.39.0",
+        "prettier": "^3.9.0",
+        "typescript": "~5.9.0",
+        "typescript-eslint": "^8.40.0"
+    }
+}
