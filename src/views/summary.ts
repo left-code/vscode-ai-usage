@@ -21,7 +21,7 @@ export interface SummaryOptions {
  * (the Agents window only exposes shared containers such as the Output panel).
  */
 export function formatSummary(model: ViewModel, options: SummaryOptions = {}): string {
-    const lines: string[] = ['AI USAGE', ''];
+    const lines: string[] = [`AI USAGE (percent ${model.display})`, ''];
 
     for (const provider of model.providers) {
         lines.push(provider.name + (provider.status === 'stale' ? '  [STALE]' : ''));

@@ -47,6 +47,36 @@ describe('view model', () => {
         assert.equal(vm.footer.text, 'Updated 13:11');
     });
 
+    it('shows percent left when asked, keeping the level based on percent used', () => {
+        const vm = buildViewModel(
+            snapshot([
+                {
+                    id: 'codex',
+                    displayName: 'Codex',
+                    state: {
+                        data: { ...data, weekly: { usedPercent: 92 } },
+                        lastSuccessAt: now,
+                    },
+                },
+            ]),
+            now,
+            { ...options, display: 'left' },
+        );
+        assert.equal(vm.display, 'left');
+        assert.deepEqual(
+            vm.providers[0]!.windows.map((w) => [w.label, w.percent, w.text, w.level]),
+            [
+                ['5h', 66, '66%', 'low'],
+                ['Weekly', 8, '8%', 'high'],
+            ],
+        );
+    });
+
+    it('defaults to percent used', () => {
+        const vm = buildViewModel(snapshot([]), now, options);
+        assert.equal(vm.display, 'used');
+    });
+
     it('marks old data as stale after a failed refresh and never hides it', () => {
         const vm = buildViewModel(
             snapshot([

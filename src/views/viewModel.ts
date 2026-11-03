@@ -1,6 +1,6 @@
 import { ProviderSnapshot, UsageSnapshot, UsageWindow } from '../models/usage';
 import { classifyState, ProviderStatus } from '../services/usageService';
-import { clampPercent, formatPercent } from '../utils/percentage';
+import { clampPercent, formatPercent, remainingFromUsed } from '../utils/percentage';
 import {
     FormatOptions,
     formatAge,
@@ -11,6 +11,8 @@ import {
 
 /** Everything the webview needs, already formatted. The webview holds no logic about limits. */
 export interface ViewModel {
+    /** Whether the percentages are "used" or "left". */
+    display: DisplayMode;
     providers: ProviderViewModel[];
     footer: { text: string; tooltip: string; refreshing: boolean };
 }
@@ -26,20 +28,47 @@ export interface ProviderViewModel {
     notices: { level: 'warning' | 'error' | 'info'; text: string }[];
 }
 
+export type DisplayMode = 'used' | 'left';
+
+/** Severity of a window, always based on percent used, whatever the display mode. */
+export type UsageLevel = 'low' | 'medium' | 'high' | 'unknown';
+
 export interface WindowViewModel {
     label: string;
-    /** Always 0..100 when defined. */
+    /** Percent used or left (see `ViewModel.display`). Always 0..100 when defined. */
     percent?: number;
     text: string;
+    level?: UsageLevel;
 }
 
 export interface ViewModelOptions extends FormatOptions {
     staleAfterMs: number;
+    /** Defaults to `used`. */
+    display?: DisplayMode;
 }
 
-function windowRow(label: string, window: UsageWindow | undefined): WindowViewModel {
-    const percent = clampPercent(window?.usedPercent);
-    return { label, percent, text: formatPercent(percent) };
+export function toDisplayMode(value: unknown): DisplayMode {
+    return value === 'left' ? 'left' : 'used';
+}
+
+export function usageLevel(used: number | undefined): UsageLevel {
+    if (used === undefined) {
+        return 'unknown';
+    }
+    return used >= 90 ? 'high' : used >= 70 ? 'medium' : 'low';
+}
+
+function windowRow(
+    label: string,
+    window: UsageWindow | undefined,
+    display: DisplayMode,
+): WindowViewModel {
+    const used = clampPercent(window?.usedPercent);
+    const percent =
+        display === 'left'
+            ? (remainingFromUsed(used) ?? clampPercent(window?.remainingPercent))
+            : used;
+    return { label, percent, text: formatPercent(percent), level: usageLevel(used) };
 }
 
 function providerViewModel(
@@ -70,7 +99,11 @@ function providerViewModel(
     }
 
     const { data } = state;
-    vm.windows.push(windowRow('5h', data.fiveHour), windowRow('Weekly', data.weekly));
+    const display = options.display ?? 'used';
+    vm.windows.push(
+        windowRow('5h', data.fiveHour, display),
+        windowRow('Weekly', data.weekly, display),
+    );
     vm.resets.push(
         { label: '5h reset', value: formatShortReset(data.fiveHour?.resetsAt, now, options) },
         { label: 'Weekly reset', value: formatWeeklyReset(data.weekly?.resetsAt, options) },
@@ -132,5 +165,9 @@ export function buildViewModel(
         .filter((line): line is string => line !== undefined)
         .join('\n');
 
-    return { providers, footer: { text, tooltip, refreshing: snapshot.refreshing } };
+    return {
+        display: options.display ?? 'used',
+        providers,
+        footer: { text, tooltip, refreshing: snapshot.refreshing },
+    };
 }

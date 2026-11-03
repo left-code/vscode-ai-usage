@@ -15,6 +15,39 @@ h2 {
     color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground));
 }
 
+.toggle {
+    display: inline-flex;
+    margin-top: 10px;
+    border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.toggle button {
+    padding: 1px 10px;
+    border: none;
+    background: transparent;
+    color: var(--vscode-descriptionForeground);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.toggle button:hover {
+    background: var(--vscode-toolbar-hoverBackground);
+}
+
+.toggle button.selected {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+    cursor: default;
+}
+
+.toggle button:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: -1px;
+}
+
 .provider + .provider {
     margin-top: 6px;
 }

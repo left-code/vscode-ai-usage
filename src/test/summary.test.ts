@@ -35,7 +35,7 @@ describe('text summary', () => {
             options,
         );
         const text = formatSummary(model);
-        assert.match(text, /^AI USAGE\n\nCODEX {2}\[STALE\]\n/);
+        assert.match(text, /^AI USAGE \(percent used\)\n\nCODEX {2}\[STALE\]\n/);
         assert.match(text, /5h {7}34% {3}5h reset: 14:20/);
         assert.match(text, /Weekly {3}62% {3}Weekly reset: unknown/);
         assert.match(text, /⚠ Last refresh failed/);

@@ -95,12 +95,13 @@ Open the folder in VS Code and press **F5** (Extension Development Host).
 
 - Open the **AI Usage** icon in the **Secondary Sidebar** (or run `View: Focus on AI Usage View`).
 - Refresh with the ↻ button, the view-title button, or **AI Usage: Refresh**.
-- Colours come from the active theme (light, dark and high contrast). Bars turn warning/error coloured from 70 % / 90 %.
+- Switch between percent **Used** and percent **Left** with the `Used | Left` toggle at the top of the view, the ⇄ view-title button, or **AI Usage: Toggle Used / Left**. The choice is stored in `aiUsage.display` and applies to the view, the status bar and the summary.
+- Colours come from the active theme (light, dark and high contrast). Bars turn warning/error coloured from 70 % / 90 % _used_, in both modes.
 - All times are shown in 24-hour format (`14:20`, `Friday 11:47`), regardless of your language or OS clock setting.
 
 ### Status bar
 
-Off by default. Set `aiUsage.statusBar.enabled` to `true` to show `Codex 34/62%  Claude 19/43%` in the status bar. The numbers are percent used, **5-hour / weekly**. Hovering shows the full detail (bars, reset times, stale notes); clicking opens the details drawer. A provider that is stale gets a `⚠` and the whole item turns warning-coloured; a provider that has no data shows `⚠` alone. The setting applies immediately.
+Off by default. Set `aiUsage.statusBar.enabled` to `true` to show `Codex 34/62%  Claude 19/43%` in the status bar. The numbers are percent used (or left, with `aiUsage.display` set to `left`), **5-hour / weekly**. Hovering shows the full detail (bars, reset times, stale notes); clicking opens the details drawer. A provider that is stale gets a `⚠` and the whole item turns warning-coloured; a provider that has no data shows `⚠` alone. The setting applies immediately.
 
 The drawer is a list you can also open any time from the Command Palette (`AI Usage: Show Details`):
 
@@ -122,6 +123,7 @@ Refresh now · Show text summary · Show log
 | `AI Usage: Show Details`            | Opens the details drawer (bars, resets, stale notes, actions)          |
 | `AI Usage: Show Details`            | Opens the details drawer: bars, resets, stale notes and actions        |
 | `AI Usage: Show Summary`            | Opens the plain-text **AI Usage Summary** output channel               |
+| `AI Usage: Toggle Used / Left`      | Switches all displays between percent used and percent left            |
 | `AI Usage: Show Log`                | Opens the **AI Usage** log channel                                     |
 | `AI Usage: Enable in Agents Window` | Adds this extension to `extensions.supportAgentsWindow` (user setting) |
 
@@ -173,6 +175,7 @@ If a later VS Code release lets extension views appear in the Agents window, the
 | `aiUsage.claude.enabled`         | `true`            | Show Claude usage                                                                       |
 | `aiUsage.codex.command`          | `codex-cli-usage` | Bare name (looked up on `PATH`) or absolute path to the executable                      |
 | `aiUsage.claude.command`         | `ccusage`         | Bare name (looked up on `PATH`) or absolute path to the executable                      |
+| `aiUsage.display`                | `used`            | `used` or `left`: show percent used or percent left                                     |
 | `aiUsage.statusBar.enabled`      | `false`           | Show the status bar item; click opens the details drawer. See [Status bar](#status-bar) |
 | `aiUsage.debug`                  | `false`           | Also log the raw JSON from the tools to the **AI Usage** output channel                 |
 

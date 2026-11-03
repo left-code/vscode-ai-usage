@@ -10,6 +10,7 @@ import { UsageService } from './services/usageService';
 import { AiUsageViewProvider } from './views/aiUsageViewProvider';
 import { StatusBarController } from './views/statusBarController';
 import { SummaryChannel } from './views/summaryChannel';
+import { DisplayMode, toDisplayMode } from './views/viewModel';
 
 const SECTION = 'aiUsage';
 /** Data older than this many refresh intervals (and at least 5 min) is flagged as stale. */
@@ -75,6 +76,7 @@ export function activate(context: vscode.ExtensionContext): AiUsageApi {
     const view = new AiUsageViewProvider(context.extensionUri, service, staleAfterMs, {
         onVisible: () => scheduler.refreshIfDue(),
         onRefreshRequested: () => void service.refresh(),
+        onDisplayRequested: (mode) => void setDisplay(mode),
     });
 
     const summary = new SummaryChannel(service, staleAfterMs);
@@ -97,6 +99,8 @@ export function activate(context: vscode.ExtensionContext): AiUsageApi {
             showDetails: () => statusBar.showDetails(),
             showLog: () => channel.show(true),
             enableInAgentsWindow: () => enableInAgentsWindow(context, logger),
+            toggleDisplay: () =>
+                setDisplay(toDisplayMode(config().get('display')) === 'used' ? 'left' : 'used'),
         }),
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (event.affectsConfiguration(SECTION)) {
@@ -121,6 +125,19 @@ export function activate(context: vscode.ExtensionContext): AiUsageApi {
         refresh: () => service.refresh(),
         getViewStats: () => ({ ...view.stats }),
     };
+}
+
+/** Persists the display mode; the configuration listener then re-renders every surface. */
+async function setDisplay(mode: DisplayMode): Promise<void> {
+    const inspected = config().inspect('display');
+    // Write where the effective value comes from, so a workspace value cannot shadow the change.
+    const target =
+        inspected?.workspaceFolderValue !== undefined
+            ? vscode.ConfigurationTarget.WorkspaceFolder
+            : inspected?.workspaceValue !== undefined
+              ? vscode.ConfigurationTarget.Workspace
+              : vscode.ConfigurationTarget.Global;
+    await config().update('display', mode, target);
 }
 
 /**

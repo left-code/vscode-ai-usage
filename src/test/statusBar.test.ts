@@ -50,6 +50,17 @@ describe('status bar text', () => {
         assert.equal(bar.attention, false);
     });
 
+    it('shows percent left when the display mode is left', () => {
+        const bar = buildStatusBar(
+            buildViewModel({ providers: [healthy], refreshing: false }, now, {
+                ...options,
+                display: 'left',
+            }),
+        );
+        assert.equal(bar.text, '$(pulse) Codex 66/38%');
+        assert.match(bar.tooltip, /percent left/);
+    });
+
     it('marks stale data with a warning and highlights the item', () => {
         const stale: ProviderSnapshot = {
             ...healthy,

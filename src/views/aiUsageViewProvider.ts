@@ -2,6 +2,7 @@ import * as crypto from 'node:crypto';
 import * as vscode from 'vscode';
 import { UsageService } from '../services/usageService';
 import { currentViewModel } from './currentModel';
+import { DisplayMode } from './viewModel';
 
 /** Re-render cadence so ages/stale warnings keep up even when no refresh happens. */
 const RERENDER_MS = 30_000;
@@ -10,6 +11,8 @@ export interface ViewCallbacks {
     /** The view became visible (also fires for the first resolve). */
     onVisible(): void;
     onRefreshRequested(): void;
+    /** The "Used | Left" switch in the view was clicked. */
+    onDisplayRequested(mode: DisplayMode): void;
 }
 
 export class AiUsageViewProvider implements vscode.WebviewViewProvider, vscode.Disposable {
@@ -42,6 +45,11 @@ export class AiUsageViewProvider implements vscode.WebviewViewProvider, vscode.D
             view.webview.onDidReceiveMessage((message: unknown) => {
                 if (isMessage(message, 'refresh')) {
                     this.callbacks.onRefreshRequested();
+                } else if (isMessage(message, 'display')) {
+                    const mode = (message as { mode?: unknown }).mode;
+                    if (mode === 'used' || mode === 'left') {
+                        this.callbacks.onDisplayRequested(mode);
+                    }
                 } else if (isMessage(message, 'ready')) {
                     this.stats.ready++;
                     this.render();

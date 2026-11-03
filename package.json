@@ -2,7 +2,7 @@
     "name": "vscode-ai-usage",
     "displayName": "AI Usage",
     "description": "Shows current Codex and Claude usage limits (5-hour and weekly) in VS Code and the VS Code Agents window.",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "publisher": "left-code",
     "license": "MIT",
     "repository": {
@@ -69,6 +69,12 @@
                 "category": "AI Usage"
             },
             {
+                "command": "aiUsage.toggleDisplay",
+                "title": "Toggle Used / Left",
+                "category": "AI Usage",
+                "icon": "$(arrow-swap)"
+            },
+            {
                 "command": "aiUsage.enableInAgentsWindow",
                 "title": "Enable in Agents Window",
                 "category": "AI Usage"
@@ -78,6 +84,11 @@
             "view/title": [
                 {
                     "command": "aiUsage.refresh",
+                    "when": "view == aiUsage.view",
+                    "group": "navigation"
+                },
+                {
+                    "command": "aiUsage.toggleDisplay",
                     "when": "view == aiUsage.view",
                     "group": "navigation"
                 }
@@ -91,6 +102,19 @@
                     "default": 2,
                     "minimum": 0.5,
                     "markdownDescription": "How often to refresh usage automatically, in minutes. Values below 0.5 (30 seconds) are raised to 0.5."
+                },
+                "aiUsage.display": {
+                    "type": "string",
+                    "enum": [
+                        "used",
+                        "left"
+                    ],
+                    "enumDescriptions": [
+                        "Show percent used.",
+                        "Show percent left."
+                    ],
+                    "default": "used",
+                    "markdownDescription": "Show usage as percent **used** or percent **left**, in the view, the status bar and the summary. Also switchable with the `Used | Left` toggle in the view or **AI Usage: Toggle Used / Left**. Bar colours always follow percent used."
                 },
                 "aiUsage.codex.enabled": {
                     "type": "boolean",

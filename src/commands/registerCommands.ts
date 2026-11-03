@@ -6,6 +6,7 @@ export interface CommandHandlers {
     showDetails(): Promise<void>;
     showLog(): void;
     enableInAgentsWindow(): Promise<void>;
+    toggleDisplay(): Promise<void>;
 }
 
 // "AI Usage: Open Codex/Claude Usage" are intentionally not provided: neither the Codex nor the
@@ -20,5 +21,6 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
         vscode.commands.registerCommand('aiUsage.enableInAgentsWindow', () =>
             handlers.enableInAgentsWindow(),
         ),
+        vscode.commands.registerCommand('aiUsage.toggleDisplay', () => handlers.toggleDisplay()),
     ];
 }

@@ -18,7 +18,7 @@ function figure(percent: number | undefined): string {
     return percent === undefined ? '–' : String(Math.round(percent));
 }
 
-/** `Codex 34/62%` = 5-hour / weekly percent used. */
+/** `Codex 34/62%` = 5-hour / weekly percent used (or left, see `ViewModel.display`). */
 function providerLabel(provider: ProviderViewModel): string {
     const name = shortName(provider);
     switch (provider.status) {
@@ -44,7 +44,7 @@ export function buildStatusBar(model: ViewModel): StatusBarContent {
         details,
         '```',
         '',
-        '_5h / weekly percent used. Click for details._',
+        `_5h / weekly percent ${model.display}. Click for details._`,
     ].join('\n');
     return { text, tooltip, attention };
 }

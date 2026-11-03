@@ -111,14 +111,56 @@ describe('webview script (media/main.js)', () => {
         assert.ok(texts.includes('ccusage not found'));
         assert.ok(texts.includes('⚠ Last refresh failed'));
 
-        const button = web.root.find((n) => n.tag === 'button')[0]!;
+        const button = web.root.find((n) => n.className.startsWith('refresh'))[0]!;
         button.listeners.get('click')?.();
         assert.equal(JSON.stringify(web.posted.at(-1)), '{"type":"refresh"}');
+    });
+
+    it('renders a Used | Left switch that asks the host to change the mode', () => {
+        const web = loadWebview();
+        const model = buildViewModel(
+            {
+                refreshing: false,
+                providers: [
+                    {
+                        id: 'codex',
+                        displayName: 'Codex',
+                        state: {
+                            data: {
+                                fiveHour: { usedPercent: 95 },
+                                weekly: { usedPercent: 20 },
+                                fetchedAt: now,
+                            },
+                            lastSuccessAt: now,
+                        },
+                    },
+                ],
+            },
+            now,
+            { locale: 'en-GB', timeZone: 'UTC', staleAfterMs: 300000, display: 'left' },
+        );
+        web.send(model);
+
+        const toggle = web.root.find((n) => n.className === 'toggle')[0]!;
+        const [used, left] = toggle.children;
+        assert.equal(left!.attributes.get('aria-pressed'), 'true');
+        assert.equal(used!.attributes.get('aria-pressed'), 'false');
+
+        const bars = web.root.find((n) => n.attributes.get('role') === 'progressbar');
+        assert.equal(bars[0]!.attributes.get('aria-valuenow'), '5');
+        assert.match(bars[0]!.className, /high/, 'colour follows percent used');
+        assert.match(bars[1]!.className, /low/);
+
+        left!.listeners.get('click')?.();
+        assert.equal(web.posted.length, 1, 'clicking the active mode sends nothing');
+        used!.listeners.get('click')?.();
+        assert.equal(JSON.stringify(web.posted.at(-1)), '{"type":"display","mode":"used"}');
     });
 
     it('re-renders by replacing the previous content and never trusts HTML in text', () => {
         const web = loadWebview();
         const model: ViewModel = {
+            display: 'used',
             providers: [
                 {
                     id: 'x',

@@ -15,6 +15,7 @@
         return node;
     }
 
+    // Fallback for models without `level`: treats `percent` as percent used.
     function level(percent) {
         if (percent === undefined || percent === null) {
             return 'unknown';
@@ -22,13 +23,38 @@
         return percent >= 90 ? 'high' : percent >= 70 ? 'medium' : 'low';
     }
 
-    function renderWindow(w, providerName) {
+    /** Segmented "Used | Left" switch. The host persists the choice and re-renders. */
+    function renderToggle(display) {
+        const group = el('div', 'toggle');
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', 'Show percent used or left');
+        [
+            ['used', 'Used'],
+            ['left', 'Left'],
+        ].forEach(function (option) {
+            const mode = option[0];
+            const selected = mode === display;
+            const button = el('button', selected ? 'selected' : '', option[1]);
+            button.type = 'button';
+            button.title = 'Show percent ' + mode;
+            button.setAttribute('aria-pressed', String(selected));
+            button.addEventListener('click', () => {
+                if (!selected) {
+                    vscode.postMessage({ type: 'display', mode: mode });
+                }
+            });
+            group.appendChild(button);
+        });
+        return group;
+    }
+
+    function renderWindow(w, providerName, display) {
         const row = el('div', 'row');
         row.appendChild(el('span', 'label', w.label));
 
-        const bar = el('div', 'bar ' + level(w.percent));
+        const bar = el('div', 'bar ' + (w.level || level(w.percent)));
         bar.setAttribute('role', 'progressbar');
-        bar.setAttribute('aria-label', providerName + ' ' + w.label + ' usage');
+        bar.setAttribute('aria-label', providerName + ' ' + w.label + ' percent ' + display);
         bar.setAttribute('aria-valuemin', '0');
         bar.setAttribute('aria-valuemax', '100');
         if (typeof w.percent === 'number') {
@@ -46,7 +72,7 @@
         return row;
     }
 
-    function renderProvider(p) {
+    function renderProvider(p, display) {
         const section = el('section', 'provider status-' + p.status);
         const header = el('h2', undefined, p.name);
         if (p.status === 'stale') {
@@ -65,7 +91,7 @@
         }
         if (p.windows.length) {
             const bars = el('div', 'windows');
-            p.windows.forEach((w) => bars.appendChild(renderWindow(w, p.name)));
+            p.windows.forEach((w) => bars.appendChild(renderWindow(w, p.name, display)));
             section.appendChild(bars);
         }
         if (p.resets.length) {
@@ -82,7 +108,10 @@
 
     function render(model) {
         const frag = document.createDocumentFragment();
-        if (!model.providers.length) {
+        const display = model.display === 'left' ? 'left' : 'used';
+        if (model.providers.length) {
+            frag.appendChild(renderToggle(display));
+        } else {
             frag.appendChild(
                 el(
                     'p',
@@ -91,7 +120,7 @@
                 ),
             );
         }
-        model.providers.forEach((p) => frag.appendChild(renderProvider(p)));
+        model.providers.forEach((p) => frag.appendChild(renderProvider(p, display)));
 
         const footer = el('footer', 'footer');
         footer.appendChild(el('span', 'updated', model.footer.text));

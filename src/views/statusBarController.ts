@@ -9,9 +9,11 @@ const RERENDER_MS = 30_000;
 const REFRESH_ACTION = '$(refresh) Refresh now';
 const SUMMARY_ACTION = '$(output) Show text summary';
 const LOG_ACTION = '$(list-flat) Show log';
+const SHOW_LEFT_ACTION = '$(arrow-swap) Show percent left';
+const SHOW_USED_ACTION = '$(arrow-swap) Show percent used';
 
 /**
- * Optional status bar item: compact numbers (5h / weekly percent used) and a hover with the
+ * Optional status bar item: compact numbers (5h / weekly percent used or left) and a hover with the
  * details. Clicking it opens the drawer, a detail list (bars, resets, stale notes, actions).
  */
 export class StatusBarController implements vscode.Disposable {
@@ -73,16 +75,21 @@ export class StatusBarController implements vscode.Disposable {
         items.push(
             { label: '', kind: vscode.QuickPickItemKind.Separator },
             { label: REFRESH_ACTION },
+            { label: model.display === 'used' ? SHOW_LEFT_ACTION : SHOW_USED_ACTION },
             { label: SUMMARY_ACTION },
             { label: LOG_ACTION },
         );
         const picked = await vscode.window.showQuickPick(items, {
             title: 'AI Usage',
-            placeHolder: 'Codex and Claude usage (percent used)',
+            placeHolder: `Codex and Claude usage (percent ${model.display})`,
         });
         switch (picked?.label) {
             case REFRESH_ACTION:
                 await vscode.commands.executeCommand('aiUsage.refresh');
+                break;
+            case SHOW_LEFT_ACTION:
+            case SHOW_USED_ACTION:
+                await vscode.commands.executeCommand('aiUsage.toggleDisplay');
                 break;
             case SUMMARY_ACTION:
                 await vscode.commands.executeCommand('aiUsage.showSummary');
