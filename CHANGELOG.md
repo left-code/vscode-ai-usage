@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Support the shared `usage-v1` JSON format that `codex-cli-usage` and `ccusage` print since 0.5.x. Older tool versions keep working.
+- When a tool fails but still prints a `usage-v1` document, show its `error` (for example "Codex is not signed in … run codex login") instead of the raw JSON.
+
 ## 0.1.3
 
 - Show usage as percent **used** or percent **left**. Switch with the `Used | Left` toggle in the view, the view-title button, **AI Usage: Toggle Used / Left**, or the details drawer. The choice is stored in the new `aiUsage.display` setting and applies to the view, the status bar and the text summary.

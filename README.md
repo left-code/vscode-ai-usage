@@ -35,10 +35,12 @@ It is one package with one extension ID (`left-code.vscode-ai-usage`). It runs o
 
 The extension does not talk to OpenAI or Anthropic itself. It needs these two tools, already installed and signed in:
 
-| Provider | Tool                                                                                 | Command the extension runs |
-| -------- | ------------------------------------------------------------------------------------ | -------------------------- |
-| Codex    | [`codex-cli-usage`](https://github.com/wakamex/codex-cli-usage) (tested with 0.1.10) | `codex-cli-usage json`     |
-| Claude   | [`ccusage`](https://github.com/wakamex/ccusage) Python monitor (tested with 0.1.12)  | `ccusage json`             |
+| Provider | Tool                                                                                | Command the extension runs |
+| -------- | ----------------------------------------------------------------------------------- | -------------------------- |
+| Codex    | [`codex-cli-usage`](https://github.com/wakamex/codex-cli-usage) (tested with 0.5.4) | `codex-cli-usage json`     |
+| Claude   | [`ccusage`](https://github.com/wakamex/ccusage) Python monitor (tested with 0.5.4)  | `ccusage json`             |
+
+Older versions (`codex-cli-usage` 0.1.x, `ccusage` 0.1.x) with their previous JSON formats are still supported.
 
 Both are Python tools (Python 3.12+), for example:
 
@@ -49,28 +51,32 @@ uv tool install ccusage
 
 They use your existing Codex CLI / Claude Code login. You never give this extension a key.
 
-> **Not the npm `ccusage`.** There is an unrelated npm package with the same name that analyses token costs and has no `json` subcommand. Make sure `ccusage --help` lists `status, json, refresh, daemon, statusline, install`. If it does not, set `aiUsage.claude.command` to the right executable.
+> **Not the npm `ccusage`.** There is an unrelated npm package with the same name that analyses token costs and has no `json` subcommand. Make sure `ccusage --help` lists `status, json, statusline, refresh, daemon`. If it does not, set `aiUsage.claude.command` to the right executable.
 
 ### What the tools return (verified against the installed versions)
 
-`codex-cli-usage json` — a live request, exits `1` on failure:
+Since 0.5.x both tools print the same `usage-v1` document from `json`:
 
 ```json
-{ "schema_version": 2, "plan": "plus", "source": "api", "updated_at": "…",
-  "primary":   { "pct": 75, "resets_at": "…", "window_secs": 18000 },
-  "secondary": { "pct": 19, "resets_at": "…", "window_secs": 604800 },
-  "5h": { … }, "7d": { … } }
+{
+    "schema": "usage-v1",
+    "provider": "claude",
+    "plan": "…",
+    "status": "live",
+    "error": null,
+    "retrieved_at": "…",
+    "windows": [
+        { "name": "5-hour", "seconds": 18000, "scope": null, "used_pct": 5, "resets_at": "…" },
+        { "name": "weekly", "seconds": 604800, "scope": null, "used_pct": 1, "resets_at": "…" }
+    ],
+    "balance": null,
+    "details": {}
+}
 ```
 
-Windows are classified by `window_secs` (≈5 h → 5-hour, ≈7 d → weekly), because some plans report the weekly window as `primary`.
-
-`ccusage json`:
-
-```json
-{ "updated_at": "…", "session": { "pct": 0, "resets_at": "…" }, "7d": { "pct": 18, "resets_at": "…" }, "extra_usage": { … } }
-```
-
-`session` is the 5-hour window and `7d` the weekly window. **Important:** when its live request fails, `ccusage json` silently prints its last _cached_ file, still with exit code `0`. The extension therefore checks `updated_at` and treats anything older than 2 minutes as a failed refresh, so cached values are never shown as current. `pct` is always _percent used_.
+- Windows are classified by `seconds` (≈5 h → 5-hour, ≈7 d → weekly), with `name` as fallback, because some plans have no 5-hour window. Windows with a `scope` (per-model limits) are ignored. `used_pct` is always _percent used_.
+- Only `status: "live"` is shown. Any other status is reported with the document's `error`, e.g. "Codex is not signed in … run codex login". On such failures the tools exit with code `1` but still print the document, and the extension shows its `error` instead of the raw output.
+- `retrieved_at` must be less than 2 minutes old, so cached values are never shown as current.
 
 ## Installation
 

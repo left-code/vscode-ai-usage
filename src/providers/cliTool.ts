@@ -24,6 +24,12 @@ export interface CliToolSpec {
     /** Always `['json']` for the supported tools; direct arguments, never a shell string. */
     args: readonly string[];
     parse(stdout: string, now: Date): ProviderUsage;
+    /**
+     * Optional: turns stdout of a failed run (non-zero exit) into a specific error, for tools that
+     * still print a structured document when they fail. Returning `undefined` falls back to the
+     * generic exit-code handling.
+     */
+    parseFailure?(stdout: string): ProviderError | undefined;
 }
 
 interface Deps {
@@ -33,22 +39,27 @@ interface Deps {
     env?: NodeJS.ProcessEnv;
 }
 
-const AUTH_PATTERN = /log ?in|auth|credential|token|sign ?in/i;
+export const AUTH_PATTERN = /log ?in|auth|credential|token|sign(ed)? ?in/i;
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
- * Validates the tool's `updated_at`. Missing/invalid values are rejected because freshness could
- * not be verified.
+ * Validates the tool's fetch timestamp (`updated_at` in the legacy formats, `retrieved_at` in
+ * usage-v1). Missing/invalid values are rejected because freshness could not be verified.
  */
-export function checkFreshness(root: Record<string, unknown>, now: Date, toolName: string): Date {
-    const updatedAt = parseIsoDate(root.updated_at);
+export function checkFreshness(
+    root: Record<string, unknown>,
+    now: Date,
+    toolName: string,
+    field = 'updated_at',
+): Date {
+    const updatedAt = parseIsoDate(root[field]);
     if (!updatedAt) {
         throw new ProviderError(
             'parse',
-            `${toolName} output has no valid updated_at, so its freshness cannot be verified`,
+            `${toolName} output has no valid ${field}, so its freshness cannot be verified`,
         );
     }
     const age = now.getTime() - updatedAt.getTime();
@@ -125,6 +136,13 @@ export async function runUsageTool(
     }
 
     if (result.exitCode !== 0) {
+        const structured = spec.parseFailure?.(result.stdout);
+        if (structured) {
+            logger.warn(
+                `${spec.toolName} exited with code ${result.exitCode}: ${structured.message}`,
+            );
+            throw structured;
+        }
         const detail = sanitizeToolOutput(result.stderr) || sanitizeToolOutput(result.stdout);
         logger.warn(`${spec.toolName} exited with code ${result.exitCode}: ${detail}`);
         const kind = AUTH_PATTERN.test(detail) ? 'auth' : 'exit';

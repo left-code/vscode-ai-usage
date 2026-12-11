@@ -1,0 +1,27 @@
+{
+    "schema": "usage-v1",
+    "provider": "codex",
+    "account": null,
+    "plan": "plus",
+    "status": "live",
+    "error": null,
+    "retrieved_at": "2026-09-29T11:39:42.383072+00:00",
+    "windows": [
+        {
+            "name": "weekly",
+            "seconds": 604800,
+            "scope": null,
+            "used_pct": 19,
+            "resets_at": "2026-10-05T09:47:23+00:00"
+        },
+        {
+            "name": "5-hour",
+            "seconds": 18000,
+            "scope": null,
+            "used_pct": 75,
+            "resets_at": "2026-09-29T14:16:28+00:00"
+        }
+    ],
+    "balance": null,
+    "details": {}
+}

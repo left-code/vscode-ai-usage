@@ -1,0 +1,34 @@
+{
+    "schema": "usage-v1",
+    "provider": "claude",
+    "account": "0000000000000000",
+    "plan": "default_raven",
+    "status": "live",
+    "error": null,
+    "retrieved_at": "2026-09-29T11:39:43+00:00",
+    "windows": [
+        {
+            "name": "5-hour",
+            "seconds": 18000,
+            "scope": null,
+            "used_pct": 5,
+            "resets_at": "2026-09-29T16:30:00.397538+00:00"
+        },
+        {
+            "name": "weekly",
+            "seconds": 604800,
+            "scope": null,
+            "used_pct": 18,
+            "resets_at": "2026-10-02T00:00:00.397565+00:00"
+        },
+        {
+            "name": "weekly",
+            "seconds": 604800,
+            "scope": "opus",
+            "used_pct": 50,
+            "resets_at": "2026-10-02T00:00:00+00:00"
+        }
+    ],
+    "balance": null,
+    "details": {}
+}

@@ -4,12 +4,18 @@ import { Logger } from '../services/logger';
 import { clampPercent, remainingFromUsed } from '../utils/percentage';
 import { parseIsoDate } from '../utils/time';
 import { checkFreshness, isPlainObject, parseJsonObject, runUsageTool } from './cliTool';
-import { ProviderError, UsageProvider } from './usageProvider';
+import { UsageProvider } from './usageProvider';
+import {
+    FIVE_HOURS_SECS,
+    WEEK_SECS,
+    buildUsage,
+    isAbout,
+    isUsageV1,
+    parseUsageV1,
+    usageV1FailureFromStdout,
+} from './usageV1';
 
 const TOOL = 'codex-cli-usage';
-const FIVE_HOURS = 5 * 3600;
-const WEEK = 7 * 24 * 3600;
-const TOLERANCE = 0.1;
 
 function parseWindow(raw: unknown): { window: UsageWindow; seconds?: number } | undefined {
     if (!isPlainObject(raw)) {
@@ -28,19 +34,20 @@ function parseWindow(raw: unknown): { window: UsageWindow; seconds?: number } | 
     };
 }
 
-function isAbout(seconds: number, expected: number): boolean {
-    return Math.abs(seconds - expected) / expected <= TOLERANCE;
-}
-
 /**
- * Parses `codex-cli-usage json` (schema_version 2).
+ * Parses `codex-cli-usage json`: the shared usage-v1 document (0.5.x and later), or the legacy
+ * `schema_version: 2` format of older versions.
  *
+ * Legacy:
  * `primary`/`secondary` carry their duration in `window_secs`; a plan may report the weekly
  * window as `primary`, so the window is classified by duration and not by name. Only when the
  * duration is missing do we fall back to the tool's `5h`/`7d` aliases.
  */
 export function parseCodexUsage(stdout: string, now: Date): ProviderUsage {
     const root = parseJsonObject(stdout, TOOL);
+    if (isUsageV1(root)) {
+        return parseUsageV1(root, now, TOOL);
+    }
     const fetchedAt = checkFreshness(root, now, TOOL);
 
     let fiveHour: UsageWindow | undefined;
@@ -52,9 +59,9 @@ export function parseCodexUsage(stdout: string, now: Date): ProviderUsage {
             continue;
         }
         if (parsed.seconds !== undefined) {
-            if (isAbout(parsed.seconds, FIVE_HOURS)) {
+            if (isAbout(parsed.seconds, FIVE_HOURS_SECS)) {
                 fiveHour ??= parsed.window;
-            } else if (isAbout(parsed.seconds, WEEK)) {
+            } else if (isAbout(parsed.seconds, WEEK_SECS)) {
                 weekly ??= parsed.window;
             }
         }
@@ -63,23 +70,7 @@ export function parseCodexUsage(stdout: string, now: Date): ProviderUsage {
     fiveHour ??= parseWindow(root['5h'])?.window;
     weekly ??= parseWindow(root['7d'])?.window;
 
-    if (!fiveHour && !weekly) {
-        throw new ProviderError('no-data', `${TOOL} reported no 5-hour or weekly usage`);
-    }
-
-    const missing: string[] = [];
-    if (fiveHour?.usedPercent === undefined) {
-        missing.push('5-hour');
-    }
-    if (weekly?.usedPercent === undefined) {
-        missing.push('weekly');
-    }
-    return {
-        fiveHour,
-        weekly,
-        fetchedAt,
-        error: missing.length ? `${missing.join(' and ')} usage not reported` : undefined,
-    };
+    return buildUsage(fiveHour, weekly, fetchedAt, TOOL);
 }
 
 export class CodexUsageProvider implements UsageProvider {
@@ -106,6 +97,7 @@ export class CodexUsageProvider implements UsageProvider {
                     }
                     return parseCodexUsage(stdout, now);
                 },
+                parseFailure: (stdout) => usageV1FailureFromStdout(stdout, TOOL),
             },
             { runner: this.runner, logger: this.logger, now: this.now },
             signal,

@@ -1,0 +1,12 @@
+{
+    "schema": "usage-v1",
+    "provider": "codex",
+    "account": null,
+    "plan": null,
+    "status": "unavailable",
+    "error": "Codex is not signed in: no tokens in C:\\Users\\someone\\.codex\\auth.json; run codex login",
+    "retrieved_at": null,
+    "windows": [],
+    "balance": null,
+    "details": {}
+}

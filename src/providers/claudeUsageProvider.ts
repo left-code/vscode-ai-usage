@@ -5,6 +5,7 @@ import { clampPercent, remainingFromUsed } from '../utils/percentage';
 import { parseIsoDate } from '../utils/time';
 import { checkFreshness, isPlainObject, parseJsonObject, runUsageTool } from './cliTool';
 import { ProviderError, UsageProvider } from './usageProvider';
+import { buildUsage, isUsageV1, parseUsageV1, usageV1FailureFromStdout } from './usageV1';
 
 const TOOL = 'ccusage';
 
@@ -21,9 +22,10 @@ function parseBucket(raw: unknown): UsageWindow | undefined {
 }
 
 /**
- * Parses `ccusage json` (the Python Claude Code usage monitor).
+ * Parses `ccusage json` (the Python Claude Code usage monitor): the shared usage-v1 document
+ * (0.5.x and later), or the legacy format of older versions.
  *
- * The 5-hour window is reported as `session` (older versions: `5h`), the weekly all-models
+ * Legacy: the 5-hour window is reported as `session` (older versions: `5h`), the weekly all-models
  * window as `7d`. Per-model weekly buckets (`7d_opus`, ...) and `extra_usage` are ignored.
  *
  * Important: on a failed fetch this tool silently prints its last cached file with exit code 0
@@ -31,6 +33,9 @@ function parseBucket(raw: unknown): UsageWindow | undefined {
  */
 export function parseClaudeUsage(stdout: string, now: Date): ProviderUsage {
     const root = parseJsonObject(stdout, TOOL);
+    if (isUsageV1(root)) {
+        return parseUsageV1(root, now, TOOL);
+    }
 
     if (root.status === 'unavailable') {
         const info = isPlainObject(root.unavailable) ? root.unavailable : {};
@@ -48,23 +53,7 @@ export function parseClaudeUsage(stdout: string, now: Date): ProviderUsage {
     const fiveHour = parseBucket(root.session) ?? parseBucket(root['5h']);
     const weekly = parseBucket(root['7d']);
 
-    if (!fiveHour && !weekly) {
-        throw new ProviderError('no-data', `${TOOL} reported no session or weekly usage`);
-    }
-
-    const missing: string[] = [];
-    if (fiveHour?.usedPercent === undefined) {
-        missing.push('5-hour');
-    }
-    if (weekly?.usedPercent === undefined) {
-        missing.push('weekly');
-    }
-    return {
-        fiveHour,
-        weekly,
-        fetchedAt,
-        error: missing.length ? `${missing.join(' and ')} usage not reported` : undefined,
-    };
+    return buildUsage(fiveHour, weekly, fetchedAt, TOOL);
 }
 
 export class ClaudeUsageProvider implements UsageProvider {
@@ -91,6 +80,7 @@ export class ClaudeUsageProvider implements UsageProvider {
                     }
                     return parseClaudeUsage(stdout, now);
                 },
+                parseFailure: (stdout) => usageV1FailureFromStdout(stdout, TOOL),
             },
             { runner: this.runner, logger: this.logger, now: this.now },
             signal,
