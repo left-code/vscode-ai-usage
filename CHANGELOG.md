@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Update build and release tooling dependencies to fix all `npm audit` findings (development only; the published extension has no runtime dependencies). `@vscode/vsce` uses `minimatch` 11 through an `overrides` entry.
-- Release workflow uses `actions/checkout@v5` and `actions/setup-node@v5`, which run on Node 24 (GitHub is retiring Node 20 for actions).
+- Release workflow uses `actions/checkout@v7` and `actions/setup-node@v7`, which run on Node 24 (GitHub is retiring Node 20 for actions).
 
 ## 0.1.5
 
