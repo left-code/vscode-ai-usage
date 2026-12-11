@@ -2,7 +2,7 @@
     "name": "vscode-ai-usage",
     "displayName": "AI Usage",
     "description": "Shows current Codex and Claude usage limits (5-hour and weekly) in VS Code and the VS Code Agents window.",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "publisher": "left-code",
     "license": "MIT",
     "repository": {
