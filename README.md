@@ -241,6 +241,12 @@ src/test/                              unit tests + fixtures; src/test/integrati
 
 `test:integration` uses your installed VS Code (or `VSCODE_EXECUTABLE`) with a throw-away profile; it needs `codex-cli-usage` and `ccusage` installed and signed in.
 
+### Releasing
+
+Bump `version` in `package.json` (`npm version X.Y.Z --no-git-tag-version`), add a CHANGELOG section, commit, then push a matching `vX.Y.Z` tag. [`.github/workflows/release.yml`](.github/workflows/release.yml) lints, tests, packages the VSIX, creates the GitHub release and publishes to the VS Code Marketplace.
+
+Publishing uses Marketplace **Trusted Publishing** (`vsce publish --oidc`), so no Personal Access Token is stored. It needs a Trusted Publishing policy on the `left-code` publisher (marketplace.visualstudio.com/manage → publisher → **Trusted Publishing**) with repository owner `left-code`, repository `vscode-ai-usage`, workflow `release.yml` and no environment. If only the publish step fails, use **Re-run failed jobs**: the release step skips an existing release.
+
 ## Privacy
 
 No API keys are read or stored, no credentials or session data are logged (tool error text is reduced to one redacted line), no telemetry is sent, and the extension makes no network requests itself — the two local tools you install make the requests using your existing logins.

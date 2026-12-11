@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Release workflow publishes to the Marketplace with Trusted Publishing (OIDC) instead of a Personal Access Token, and can be re-run after a failed publish.
+
 ## 0.1.4
 
 - Support the shared `usage-v1` JSON format that `codex-cli-usage` and `ccusage` print since 0.5.x. Older tool versions keep working.

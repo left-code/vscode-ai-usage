@@ -7,6 +7,9 @@ on:
 
 permissions:
     contents: write
+    # Marketplace Trusted Publishing: the job exchanges its GitHub OIDC token for a short-lived
+    # Marketplace credential, so no PAT secret is needed.
+    id-token: write
 
 jobs:
     release:
@@ -41,12 +44,15 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
+                  # Lets "Re-run failed jobs" retry a failed publish after the release exists.
+                  if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+                    echo "Release $GITHUB_REF_NAME already exists, skipping."
+                    exit 0
+                  fi
                   gh release create "$GITHUB_REF_NAME" \
                     "vscode-ai-usage-${GITHUB_REF_NAME#v}.vsix" \
                     --title "$GITHUB_REF_NAME" \
                     --generate-notes
 
             - name: Publish to VS Code Marketplace
-              env:
-                  VSCE_PAT: ${{ secrets.VSCE_PAT }}
-              run: npx vsce publish --no-dependencies --packagePath "vscode-ai-usage-${GITHUB_REF_NAME#v}.vsix"
+              run: npx vsce publish --oidc --no-dependencies --packagePath "vscode-ai-usage-${GITHUB_REF_NAME#v}.vsix"
