@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
+- Includes all 0.1.4 changes. 0.1.4 was released on GitHub only, because its Marketplace publish failed.
 - Release workflow publishes to the Marketplace with Trusted Publishing (OIDC) instead of a Personal Access Token, and can be re-run after a failed publish.
 
 ## 0.1.4
