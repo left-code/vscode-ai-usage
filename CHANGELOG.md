@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update build and release tooling dependencies to fix all `npm audit` findings (development only; the published extension has no runtime dependencies). `@vscode/vsce` uses `minimatch` 11 through an `overrides` entry.
+
 ## 0.1.5
 
 - Includes all 0.1.4 changes. 0.1.4 was released on GitHub only, because its Marketplace publish failed.
